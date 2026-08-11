@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppSec Copilot — cited answers to application-security questions</title>
+<style>
+  :root{
+    --ink:#080B10; --panel:#0F1520; --line:#26303f; --text:#EAF1F7; --muted:#93A6B8;
+    --green:#38D07A; --green-line:#5CF0A2; --green-dim:#1e5c4a; --red:#FF6152;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.55;
+    min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+  a{color:var(--green)}
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+
+  header{padding:1.3rem clamp(1rem,4vw,2.4rem);display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--line);position:relative;z-index:2;
+    background:rgba(8,11,16,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.12rem}
+  .brand .m{width:22px;height:22px;border-radius:7px;background:linear-gradient(150deg,var(--green-line),var(--green));display:inline-block;
+    box-shadow:0 0 14px -2px rgba(56,208,122,.6)}
+  .hnav{display:flex;gap:1.4rem;font:600 .84rem/1 var(--sans)}
+  .hnav a{color:var(--muted);text-decoration:none}.hnav a:hover{color:var(--text)}
+
+  main{flex:1;max-width:860px;width:100%;margin:0 auto;padding:clamp(2.4rem,7vw,5rem) 1.4rem;position:relative;z-index:2}
+  .reveal{opacity:0;transform:translateY(18px);animation:rise .8s cubic-bezier(.2,.7,.3,1) forwards}
+  .reveal.d1{animation-delay:.05s}.reveal.d2{animation-delay:.13s}.reveal.d3{animation-delay:.22s}.reveal.d4{animation-delay:.32s}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  .eyebrow{font:600 .72rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin-bottom:1rem;
+    display:inline-flex;align-items:center;gap:.5rem}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px 1px var(--green);animation:pulse 2.2s ease-out infinite}
+  h1{font-size:clamp(2.2rem,5.6vw,3.6rem);line-height:1;letter-spacing:-.035em;margin:0 0 .9rem;font-weight:800;text-wrap:balance}
+  .lede{color:var(--muted);font-size:1.1rem;max-width:52ch;margin:0 0 2.2rem}
+
+  .glass{background:rgba(15,21,32,.55);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);
+    border:1px solid rgba(234,241,247,.1);box-shadow:0 30px 70px -34px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+
+  .ask{border-radius:16px;padding:1.1rem}
+  .ask textarea{width:100%;min-height:74px;resize:vertical;background:transparent;border:0;color:var(--text);
+    font:500 1.05rem/1.5 var(--sans);outline:none}
+  .ask .row{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.6rem;
+    border-top:1px solid var(--line);padding-top:.75rem}
+  .ask .hint{font:500 .76rem/1 var(--mono);color:var(--muted)}
+  .ask button{background:linear-gradient(180deg,var(--green-line),var(--green));color:#04120c;border:0;border-radius:10px;
+    padding:.72rem 1.3rem;font-weight:800;font-size:.94rem;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;
+    box-shadow:0 10px 30px -10px rgba(56,208,122,.5)}
+  .ask button:hover{transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(56,208,122,.6)}
+  .ask button:disabled{opacity:.5;cursor:default;transform:none}
+  .examples{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+  .examples button{background:rgba(15,21,32,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    border:1px solid var(--line);border-radius:999px;color:var(--muted);font:600 .76rem/1 var(--sans);padding:.5rem .85rem;cursor:pointer;transition:.15s}
+  .examples button:hover{border-color:var(--green-dim);color:var(--text)}
+
+  .keybox{margin-top:1.1rem;font-size:.85rem}
+  .keybox summary{cursor:pointer;color:var(--muted);font:600 .8rem/1 var(--sans);list-style:none}
+  .keybox summary::-webkit-details-marker{display:none}
+  .keybox summary::before{content:"🔑 "}
+  .keybox input{margin-top:.6rem;width:100%;max-width:380px;background:rgba(15,21,32,.6);border:1px solid var(--line);
+    border-radius:10px;padding:.65rem .75rem;color:var(--text);font:500 .9rem/1 var(--mono);outline:none}
+  .keybox input:focus{border-color:var(--green-dim)}
+
+  .answer{margin-top:1.7rem;border-radius:16px;padding:1.4rem;display:none}
+  .answer.show{display:block;animation:rise .5s ease forwards}
+  .answer .body{white-space:pre-wrap;font-size:1.04rem}
+  .answer .cites{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--line)}
+  .answer .cites .k{font:600 .64rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+  .answer .cites li{font:500 .85rem/1.6 var(--mono);color:var(--green)}
+  .answer .meta{margin-top:1rem;font:500 .72rem/1 var(--mono);color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap}
+  .answer .meta b{color:var(--text)}
+  .err{color:var(--red);font-size:.9rem;margin-top:.8rem}
+
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:3rem}
+  .plan{border-radius:16px;padding:1.4rem}
+  .plan.pro{border:1px solid var(--green-dim);box-shadow:0 30px 70px -34px rgba(0,0,0,.7),inset 0 0 40px rgba(56,208,122,.05)}
+  .plan .n{font:700 .7rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .plan .p{font-size:2rem;font-weight:800;margin:.6rem 0 .2rem}
+  .plan .p small{font-size:.9rem;color:var(--muted);font-weight:600}
+  .plan ul{margin:.8rem 0 0;padding-left:1.1rem;color:var(--muted);font-size:.92rem}
+  @media(max-width:640px){.plans{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding:1.5rem;text-align:center;color:var(--muted);font:500 .8rem/1.6 var(--mono);position:relative;z-index:2}
+  footer a{color:var(--text)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(56,208,122,.5)}70%{box-shadow:0 0 0 8px rgba(56,208,122,0)}100%{box-shadow:0 0 0 0 rgba(56,208,122,0)}}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;animation:none}.eyebrow .dot{animation:none}}
+</style>
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="brand"><span class="m"></span>AppSec Copilot</div>
+    <nav class="hnav"><a href="/docs.html">Docs</a><a href="/docs" target="_blank" rel="noopener">API</a><a href="/dashboard.html">Metrics</a></nav>
+  </header>
+
+  <main>
+    <div class="eyebrow reveal d1"><span class="dot"></span>Application security, answered</div>
+    <h1 class="reveal d1">Ask a security question.<br>Get a cited answer.</h1>
+    <p class="lede reveal d2">Grounded in a real application-security corpus, every answer carries a citation you can trace. Off-topic questions get "I don't know" instead of a confident hallucination.</p>
+
+    <div class="ask glass reveal d2">
+      <textarea id="q" placeholder="e.g. How do I fix an SSRF? What stops a tenant from upgrading their own plan?"></textarea>
+      <div class="row"><span class="hint" id="hint">Free: 10 questions/day</span><button id="go">Ask →</button></div>
+    </div>
+    <div class="examples reveal d3" id="ex">
+      <button>How do I fix an SSRF?</button>
+      <button>How do I stop SQL injection?</button>
+      <button>What keeps an agent tool from reading /etc/passwd?</button>
+      <button>A leaked Stripe key was committed to git</button>
+    </div>
+
+    <details class="keybox reveal d3">
+      <summary>Have a Pro key? Sign in for unlimited</summary>
+      <input id="key" type="password" placeholder="pk_…  (saved to this browser only)" autocomplete="off">
+    </details>
+
+    <div class="answer glass" id="answer">
+      <div class="body" id="abody"></div>
+      <div class="cites" id="acites"><div class="k">Sources</div><ul id="acitelist"></ul></div>
+      <div class="meta" id="ameta"></div>
+    </div>
+    <div class="err" id="err"></div>
+
+    <div class="plans reveal d4">
+      <div class="plan glass"><div class="n">Free</div><div class="p">$0</div>
+        <ul><li>10 questions a day</li><li>Cited answers from the AppSec corpus</li><li>No signup to try</li></ul></div>
+      <div class="plan glass pro"><div class="n">Pro</div><div class="p">$12<small>/mo</small></div>
+        <ul><li>Unlimited questions</li><li>Upload your own security docs (coming)</li><li>API access with a key</li></ul></div>
+    </div>
+  </main>
+
+  <footer>Built by Harrison Songolo · <a href="https://xkaii.studio" target="_blank" rel="noopener">xkaii.studio</a>. Grounded RAG over a real corpus, hardened against prompt injection.</footer>
+
+<script>
+  var q=document.getElementById("q"), go=document.getElementById("go"),
+      answer=document.getElementById("answer"), abody=document.getElementById("abody"),
+      acitelist=document.getElementById("acitelist"), acites=document.getElementById("acites"),
+      ameta=document.getElementById("ameta"), err=document.getElementById("err"), hint=document.getElementById("hint"),
+      key=document.getElementById("key");
+  key.value=localStorage.getItem("copilot_key")||"";
+  key.addEventListener("change",function(){localStorage.setItem("copilot_key",key.value.trim());});
+  document.getElementById("ex").addEventListener("click",function(e){
+    if(e.target.tagName==="BUTTON"){q.value=e.target.textContent;q.focus();}
+  });
+  async function ask(){
+    var question=q.value.trim(); err.textContent="";
+    if(question.length<3){err.textContent="Type a question first.";return;}
+    go.disabled=true; go.textContent="Thinking…";
+    try{
+      var headers={"Content-Type":"application/json"};
+      if(key.value.trim()) headers["x-api-key"]=key.value.trim();
+      var res=await fetch("/api/ask",{method:"POST",headers:headers,body:JSON.stringify({question:question})});
+      var data=await res.json();
+      if(!res.ok){ err.textContent=data.detail||("Error "+res.status); answer.classList.remove("show"); return; }
+      abody.textContent=data.answer; acitelist.innerHTML="";
+      if(data.citations&&data.citations.length){ acites.style.display="block";
+        data.citations.forEach(function(c){var li=document.createElement("li");li.textContent=c;acitelist.appendChild(li);});
+      } else { acites.style.display="none"; }
+      ameta.innerHTML="<span>tier: <b>"+data.tier+"</b></span>"+
+        (data.remaining>=0?"<span>left today: <b>"+data.remaining+"</b></span>":"<span><b>unlimited</b></span>")+
+        "<span>"+(data.used_llm?"synthesized":"extractive")+"</span>";
+      answer.classList.add("show");
+      if(data.remaining>=0) hint.textContent="Free: "+data.remaining+" questions left today";
+    }catch(e){ err.textContent="Network error."; }
+    finally{ go.disabled=false; go.textContent="Ask →"; }
+  }
+  go.addEventListener("click",ask);
+  q.addEventListener("keydown",function(e){if((e.metaKey||e.ctrlKey)&&e.key==="Enter")ask();});
+
+  /* premium WebGL background: dark field + a raymarched green glass 3D blob + grain */
+  (function(){
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var cv=document.getElementById("bg");
+    var gl=cv.getContext("webgl")||cv.getContext("experimental-webgl");
+    if(!gl){cv.style.background="radial-gradient(1200px 800px at 80% 10%, #0e2018, #080B10)";return;}
+    function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;}
+    var vs="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+    var fs=[
+      "precision highp float;uniform float uT;uniform vec2 uR;uniform vec2 uM;",
+      "mat3 rotY(float a){float s=sin(a),c=cos(a);return mat3(c,0.,s,0.,1.,0.,-s,0.,c);}",
+      "mat3 rotX(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,-s,0.,s,c);}",
+      "float smin(float a,float b,float k){float h=clamp(0.5+0.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}",
+      "float sph(vec3 p,float r){return length(p)-r;}",
+      "float hsh(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5453);}",
+      "float map(vec3 p){float t=uT*0.15;p=rotY(t)*rotX(t*0.55)*p;",
+      " float d=sph(p,0.92);d=smin(d,sph(p-vec3(0.7*sin(uT*0.3),0.6*cos(uT*0.4),0.3),0.55),0.55);",
+      " d=smin(d,sph(p-vec3(-0.6,0.5*sin(uT*0.5),0.4),0.5),0.55);return d;}",
+      "vec3 nrm(vec3 p){vec2 e=vec2(0.0013,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}",
+      "void main(){vec2 uv=gl_FragCoord.xy/uR;",
+      " vec3 col=mix(vec3(0.031,0.043,0.062),vec3(0.02,0.03,0.04),uv.y);",
+      " vec2 sp=(gl_FragCoord.xy-0.5*uR)/uR.y;sp+=vec2(-0.42,-0.05);",
+      " vec3 ro=vec3(0.,0.,3.4);vec3 rd=normalize(vec3(sp+(uM-0.5)*0.05,-1.7));",
+      " float t=0.;vec3 p=ro;bool hit=false;",
+      " for(int i=0;i<48;i++){p=ro+rd*t;float d=map(p);if(d<0.002){hit=true;break;}t+=d*0.9;if(t>9.)break;}",
+      " if(hit){vec3 n=nrm(p);float diff=clamp(dot(n,normalize(vec3(0.5,0.8,0.6))),0.,1.);",
+      "  float fr=pow(1.-clamp(dot(n,-rd),0.,1.),3.0);vec3 g=vec3(0.22,0.86,0.5);",
+      "  vec3 bc=mix(vec3(0.02,0.06,0.05),vec3(0.05,0.16,0.11),diff);",
+      "  col=mix(col,bc+g*fr*1.6+g*diff*0.1,clamp(0.32+fr*0.55,0.,0.85));}",
+      " col+=(hsh(uv*uR)-0.5)*0.02;",
+      " col*=smoothstep(1.25,0.4,length(uv-0.5));gl_FragColor=vec4(col,1.0);}"
+    ].join("\n");
+    var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+    var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    var lc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lc);gl.vertexAttribPointer(lc,2,gl.FLOAT,false,0,0);
+    var uT=gl.getUniformLocation(pr,"uT"),uR=gl.getUniformLocation(pr,"uR"),uM=gl.getUniformLocation(pr,"uM");
+    var mx=0.5,my=0.5;window.addEventListener("mousemove",function(e){mx=e.clientX/innerWidth;my=e.clientY/innerHeight;},{passive:true});
+    function size(){var dpr=Math.min(devicePixelRatio||1,1.4);cv.width=Math.max(1,innerWidth*dpr);cv.height=Math.max(1,innerHeight*dpr);gl.viewport(0,0,cv.width,cv.height);}
+    addEventListener("resize",size);size();
+    if(reduce){gl.uniform1f(uT,1.5);gl.uniform2f(uR,cv.width,cv.height);gl.uniform2f(uM,0.5,0.5);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return;}
+    var s0=0;function loop(ts){if(!s0)s0=ts;gl.uniform1f(uT,(ts-s0)/1000);gl.uniform2f(uR,cv.width,cv.height);gl.uniform2f(uM,mx,my);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop);}requestAnimationFrame(loop);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppSec Copilot — Docs</title>
+<style>
+  :root{--ink:#0B0E13;--panel:#121722;--line:#26303f;--text:#E8EEF4;--muted:#8DA2B5;--green:#38D07A;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.6}
+  a{color:var(--green);text-decoration:none}
+  header{padding:1.4rem clamp(1rem,4vw,2.4rem);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:800}
+  main{max-width:760px;margin:0 auto;padding:2.5rem 1.4rem 4rem}
+  h1{font-size:2rem;letter-spacing:-.02em;margin:0 0 .4rem}
+  .sub{color:var(--muted);margin:0 0 2.4rem}
+  h2{font-size:1.25rem;margin:2.4rem 0 .8rem;letter-spacing:-.01em}
+  h3{font:600 .72rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin:1.6rem 0 .6rem}
+  p,li{color:#cdd8e2}
+  code{font-family:var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.1rem .35rem;font-size:.88em}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.1rem;overflow-x:auto}
+  pre code{background:none;border:0;padding:0;font-size:.84rem;color:var(--text)}
+  table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.92rem}
+  th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font:600 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .pill{font:600 .64rem/1 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.2rem .45rem;color:var(--green)}
+</style>
+</head>
+<body>
+  <header><span class="brand">AppSec Copilot · Docs</span><a href="/">← app</a></header>
+  <main>
+    <h1>Documentation</h1>
+    <p class="sub">Cited answers to application-security questions, grounded in a real corpus. Free to try in the browser, unlimited on Pro, and available as an API.</p>
+
+    <h2>What it is</h2>
+    <p>Ask a security question and get an answer built <em>only</em> from a curated application-security corpus, with a citation for every source. Off-topic questions return "I don't have that in my sources" instead of a confident guess. The generation prompt is hardened against indirect prompt injection, and inputs are screened for injection attacks and stripped of PII before anything is processed or logged.</p>
+
+    <h2>Using the app</h2>
+    <p>Type a question at <a href="/">the home page</a> and hit <b>Ask</b>. The free tier allows 10 questions a day. If you have a Pro key, open <b>"Have a Pro key?"</b> and paste it, it's stored in your browser and sent with each request for unlimited use.</p>
+
+    <h2>API</h2>
+    <h3>Authentication</h3>
+    <p>Send your Pro key in the <code>x-api-key</code> header. Without a key you're on the free tier, rate-limited per IP.</p>
+
+    <h3>POST /api/ask</h3>
+    <pre><code>curl -s https://YOUR_HOST/api/ask \
+  -H 'content-type: application/json' \
+  -H 'x-api-key: pk_your_key' \
+  -d '{"question":"how do I fix an SSRF?"}'</code></pre>
+    <table>
+      <tr><th>Field</th><th>Meaning</th></tr>
+      <tr><td><code>answer</code></td><td>the grounded answer text</td></tr>
+      <tr><td><code>citations</code></td><td>the sources it used, as <code>file › heading</code></td></tr>
+      <tr><td><code>grounded</code></td><td>false when nothing cleared the relevance floor (off-topic)</td></tr>
+      <tr><td><code>tier</code> / <code>remaining</code></td><td>your tier and free questions left today (−1 = unlimited)</td></tr>
+    </table>
+
+    <h3>Other endpoints</h3>
+    <table>
+      <tr><th>Endpoint</th><th>Purpose</th></tr>
+      <tr><td><code>GET /health</code></td><td>liveness + index status (for uptime checks)</td></tr>
+      <tr><td><code>GET /api/metrics</code></td><td>volume, latency, cost, safety events (<a href="/dashboard.html">dashboard</a>)</td></tr>
+      <tr><td><code>POST /api/checkout</code></td><td>start a Stripe Checkout for Pro</td></tr>
+      <tr><td><a href="/docs">GET /docs</a></td><td>interactive OpenAPI (Swagger) reference</td></tr>
+    </table>
+
+    <h2>Pricing</h2>
+    <table>
+      <tr><th>Plan</th><th>Price</th><th>Limit</th></tr>
+      <tr><td><span class="pill">Free</span></td><td>$0</td><td>10 questions / day, no signup</td></tr>
+      <tr><td><span class="pill">Pro</span></td><td>$12 / mo</td><td>unlimited + API access</td></tr>
+    </table>
+
+    <h2>Self-host</h2>
+    <pre><code>git clone … && cd appsec-copilot
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app            # http://localhost:8000</code></pre>
+    <p>SQLite by default; set <code>DATABASE_URL</code> for Postgres, <code>STRIPE_*</code> for billing, <code>ANTHROPIC_API_KEY</code> for synthesized (vs extractive) answers. Deploy with <code>fly deploy</code> or the included Dockerfile.</p>
+
+    <p style="margin-top:2.5rem;color:var(--muted)">Built by Harrison Songolo · <a href="https://xkaii.studio" target="_blank" rel="noopener">xkaii.studio</a></p>
+  </main>
+</body>
+</html>

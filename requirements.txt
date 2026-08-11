@@ -1,0 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2
+sqlalchemy>=2
+chromadb>=0.5
+stripe>=9
+python-dotenv>=1.0
+loguru>=0.7
+anthropic>=0.40
+# Postgres driver (prod). SQLite dev needs nothing extra.
+psycopg2-binary>=2.9
+# Optional: pip install these only if you set their keys
+# langfuse
+# sentry-sdk
